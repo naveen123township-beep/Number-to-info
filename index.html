@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SECURE DATABASE | @Eshucording</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        body { 
+            background-color: #050505; 
+            color: #e0e0e0; 
+            font-family: 'Rajdhani', sans-serif;
+            background-image: radial-gradient(circle at top, #001a00 0%, #050505 100%);
+        }
+        .glass-panel {
+            background: rgba(0, 20, 0, 0.8);
+            border: 1px solid rgba(0, 255, 65, 0.2);
+            backdrop-filter: blur(10px);
+            border-top: 3px solid #00ff41;
+        }
+        .result-card {
+            background: linear-gradient(145deg, #0a0a0a, #001500);
+            border: 1px solid #00ff41;
+            position: relative;
+            overflow: hidden;
+        }
+        .result-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff41, transparent);
+            animation: scanline 2s linear infinite;
+        }
+        @keyframes scanline { 0% { top: 0; } 100% { top: 100%; } }
+        .data-label { font-family: 'Share Tech Mono', monospace; font-size: 10px; color: #555; text-transform: uppercase; }
+        .data-value { font-family: 'Share Tech Mono', monospace; font-size: 15px; color: #00ff41; text-shadow: 0 0 5px rgba(0, 255, 65, 0.5); }
+        .btn-glow:hover { box-shadow: 0 0 15px rgba(0, 255, 65, 0.4); transform: translateY(-1px); }
+    </style>
+</head>
+<body class="p-4 min-h-screen">
+
+    <div class="max-w-xl mx-auto pt-4">
+        <div class="text-center mb-8">
+            <div class="relative inline-block">
+                <div class="absolute inset-0 rounded-full border-2 border-[#00ff41] animate-ping opacity-20"></div>
+                <img src="IMG_20250827_151209_476.jpg" class="w-24 h-24 rounded-full border-2 border-[#00ff41] mx-auto relative z-10 shadow-[0_0_20px_rgba(0,255,65,0.3)]">
+            </div>
+            <h1 class="text-[#00ff41] text-2xl font-bold mt-4 tracking-[0.3em] uppercase">Mainframe Access</h1>
+            <p class="text-gray-500 text-xs font-mono">AUTHORIZED: @ESHUCORDING</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-xl mb-8 shadow-2xl">
+            <div class="mb-4">
+                <label class="block text-[10px] text-gray-500 font-mono mb-1 uppercase tracking-widest">Input Target Number</label>
+                <input type="number" id="phoneInput" placeholder="99014XXXXX" 
+                    class="w-full bg-black border border-green-900 p-4 text-[#00ff41] text-center text-xl rounded focus:border-[#00ff41] outline-none transition-all font-mono">
+            </div>
+            
+            <button onclick="fetchProfessionalData()" class="w-full bg-[#00ff41] text-black font-bold py-4 rounded btn-glow transition-all uppercase tracking-tighter text-lg">
+                <i class="fas fa-satellite-dish mr-2"></i> Execute Search
+            </button>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+                <a href="https://t.me/Eshucording" target="_blank" class="flex items-center justify-center bg-red-600/10 border border-red-600/50 text-red-500 py-3 rounded text-[11px] font-bold hover:bg-red-600 hover:text-white transition-all uppercase">
+                    <i class="fas fa-crown mr-2"></i> Contact Owner
+                </a>
+                <a href="https://t.me/+A2l5QWv4U442NTg1" target="_blank" class="flex items-center justify-center bg-blue-600/10 border border-blue-600/50 text-blue-400 py-3 rounded text-[11px] font-bold hover:bg-blue-600 hover:text-white transition-all uppercase">
+                    <i class="fab fa-telegram-plane mr-2"></i> Join Channel
+                </a>
+            </div>
+        </div>
+
+        <div id="loading" class="hidden text-center mb-10">
+            <div class="inline-block relative">
+                <div class="w-12 h-12 border-4 border-[#00ff41]/20 border-t-[#00ff41] rounded-full animate-spin"></div>
+            </div>
+            <p class="text-[10px] font-mono text-gray-400 mt-2 uppercase animate-pulse">Filtering System Records...</p>
+        </div>
+
+        <div id="resultArea" class="space-y-6 pb-20"></div>
+    </div>
+
+    <script>
+        async function fetchProfessionalData() {
+            const phone = document.getElementById('phoneInput').value;
+            const resArea = document.getElementById('resultArea');
+            const loading = document.getElementById('loading');
+
+            if (!phone) return alert("System requires a target number.");
+
+            resArea.innerHTML = '';
+            loading.classList.remove('hidden');
+
+            const apiUrl = `https://akash-number-info-api.vercel.app/api/number?num=${phone}&key=AKASH_PAID3MONTH`;
+            const proxy = "https://api.allorigins.win/get?url=";
+
+            try {
+                const response = await fetch(proxy + encodeURIComponent(apiUrl));
+                const json = await response.json();
+                const data = JSON.parse(json.contents);
+
+                loading.classList.add('hidden');
+
+                // Filters data to show ONLY the results
+                if (data.success && data.result && data.result.results.length > 0) {
+                    data.result.results.forEach((person, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'result-card p-6 rounded-lg shadow-xl';
+                        card.innerHTML = `
+                            <div class="flex justify-between items-start mb-6 border-b border-green-900/50 pb-2">
+                                <div class="text-[10px] font-mono text-gray-500 uppercase">File ID: #${Math.floor(Math.random() * 9999)}</div>
+                                <div class="text-[10px] font-mono text-[#00ff41] bg-green-900/30 px-2 rounded">CLUSTER_0${index + 1}</div>
+                            </div>
+                            
+                            <div class="space-y-4">
+                                <div class="flex items-center gap-4">
+                                    <div class="p-3 bg-green-900/20 rounded border border-green-900"><i class="fas fa-user text-[#00ff41]"></i></div>
+                                    <div><div class="data-label">Full Name</div><div class="data-value">${person.name || '---'}</div></div>
+                                </div>
+                                <div class="flex items-center gap-4">
+                                    <div class="p-3 bg-green-900/20 rounded border border-green-900"><i class="fas fa-users text-[#00ff41]"></i></div>
+                                    <div><div class="data-label">Guardian</div><div class="data-value">${person.fname || '---'}</div></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="flex items-center gap-4">
+                                        <div class="p-3 bg-green-900/20 rounded border border-green-900"><i class="fas fa-phone text-[#00ff41]"></i></div>
+                                        <div><div class="data-label">Phone</div><div class="data-value">${person.mobile}</div></div>
+                                    </div>
+                                    <div class="flex items-center gap-4">
+                                        <div class="p-3 bg-green-900/20 rounded border border-green-900"><i class="fas fa-id-card text-[#00ff41]"></i></div>
+                                        <div><div class="data-label">CNIC/ID</div><div class="data-value text-white">${person.id || '---'}</div></div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-4 border-t border-green-900/30">
+                                    <div class="data-label mb-1"><i class="fas fa-map-marker-alt mr-1"></i> Recorded Address</div>
+                                    <div class="text-gray-400 text-xs font-mono leading-relaxed">${person.address || 'Location Hidden'}</div>
+                                </div>
+                            </div>
+                        `;
+                        resArea.appendChild(card);
+                    });
+
+                    // Professional popup
+                    setTimeout(() => {
+                        if(confirm("Search Complete! Join our channel for more free tools?")) {
+                            window.open("https://t.me/+A2l5QWv4U442NTg1", "_blank");
+                        }
+                    }, 500);
+
+                } else {
+                    resArea.innerHTML = '<div class="glass-panel p-10 text-center text-red-500 font-bold uppercase tracking-widest border-red-900">Record Not Found</div>';
+                }
+            } catch (e) {
+                loading.classList.add('hidden');
+                alert("Connection Interrupted. Please ensure your VPN is active or use Mobile Data.");
+            }
+        }
+    </script>
+</body>
+</html>
